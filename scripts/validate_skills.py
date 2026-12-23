@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Zero-dependency validator for Agent Skills and plugin manifest in this repo."""
+"""Zero-dependency validator for Agent Skills, plugin manifest, evals, examples, and scripts."""
 
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -12,6 +13,11 @@ ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
 PLUGIN_JSON = ROOT / "plugin.json"
 README_MD = ROOT / "README.md"
+EVALS_JSON = ROOT / "evals" / "trigger_cases.json"
+EXAMPLES_DIR = ROOT / "examples"
+INSTALL_SH = ROOT / "scripts" / "install.sh"
+LICENSE_FILE = ROOT / "LICENSE"
+COACH_LOG_TEMPLATE = ROOT / "coach_log.template.md"
 
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
@@ -27,6 +33,7 @@ ALLOWED_PLUGIN_KEYS = {
     "suggestedPrompts",
     "disabled",
 }
+VALID_EVAL_CATEGORIES = {"positive", "negative", "boundary"}
 
 
 def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
@@ -93,15 +100,15 @@ def check_links(md_path: Path, text: str, errors: list[str]) -> None:
             )
 
 
-def validate_skills(errors: list[str]) -> int:
+def validate_skills(errors: list[str]) -> set[str]:
     if not SKILLS_DIR.is_dir():
         errors.append("Missing 'skills/' directory")
-        return 0
+        return set()
 
     skill_dirs = sorted(p for p in SKILLS_DIR.iterdir() if p.is_dir())
     if not skill_dirs:
         errors.append("No skill directories found under 'skills/'")
-        return 0
+        return set()
 
     seen_names: set[str] = set()
     for skill_dir in skill_dirs:
@@ -158,7 +165,7 @@ def validate_skills(errors: list[str]) -> int:
                 ref_text = ref_file.read_text(encoding="utf-8")
                 check_links(ref_file, ref_text, errors)
 
-    return len(skill_dirs)
+    return seen_names
 
 
 def validate_plugin(errors: list[str]) -> None:
@@ -194,6 +201,100 @@ def validate_plugin(errors: list[str]) -> None:
             errors.append("plugin.json: 'suggestedPrompts' must be a list of at most 3 strings")
 
 
+def validate_evals(skill_names: set[str], errors: list[str]) -> None:
+    if not EVALS_JSON.is_file():
+        errors.append("Missing evals/trigger_cases.json")
+        return
+    try:
+        payload = json.loads(EVALS_JSON.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        errors.append(f"evals/trigger_cases.json: invalid JSON ({exc})")
+        return
+
+    cases = payload.get("cases")
+    if not isinstance(cases, list) or not cases:
+        errors.append("evals/trigger_cases.json: 'cases' must be a non-empty list")
+        return
+
+    seen_ids: set[str] = set()
+    positive_counts: dict[str, int] = {name: 0 for name in skill_names}
+    negative_count = 0
+
+    for idx, case in enumerate(cases):
+        if not isinstance(case, dict):
+            errors.append(f"evals/trigger_cases.json: case[{idx}] must be an object")
+            continue
+        cid = case.get("id")
+        if not cid or not isinstance(cid, str):
+            errors.append(f"evals/trigger_cases.json: case[{idx}] missing string 'id'")
+        elif cid in seen_ids:
+            errors.append(f"evals/trigger_cases.json: duplicate case id {cid!r}")
+        else:
+            seen_ids.add(cid)
+
+        if not case.get("prompt") or not isinstance(case.get("prompt"), str):
+            errors.append(f"evals/trigger_cases.json: case {cid!r} missing 'prompt'")
+
+        cat = case.get("category")
+        if cat not in VALID_EVAL_CATEGORIES:
+            errors.append(
+                f"evals/trigger_cases.json: case {cid!r} has invalid category {cat!r}"
+            )
+
+        expected = case.get("expected_skill")
+        if expected is not None:
+            if expected not in skill_names:
+                errors.append(
+                    f"evals/trigger_cases.json: case {cid!r} references unknown skill {expected!r}"
+                )
+            elif cat == "positive":
+                positive_counts[expected] = positive_counts.get(expected, 0) + 1
+        elif cat == "negative":
+            negative_count += 1
+
+    for name in sorted(skill_names):
+        if positive_counts.get(name, 0) < 2:
+            errors.append(
+                f"evals/trigger_cases.json: skill {name!r} needs >= 2 positive cases (found {positive_counts.get(name, 0)})"
+            )
+
+    if negative_count < 5:
+        errors.append(
+            f"evals/trigger_cases.json: needs >= 5 negative (expected_skill: null) cases (found {negative_count})"
+        )
+
+    evals_readme = ROOT / "evals" / "README.md"
+    if evals_readme.is_file():
+        check_links(evals_readme, evals_readme.read_text(encoding="utf-8"), errors)
+
+
+def validate_examples(errors: list[str]) -> None:
+    if not EXAMPLES_DIR.is_dir():
+        errors.append("Missing examples/ directory")
+        return
+    example_files = sorted(EXAMPLES_DIR.glob("*.md"))
+    if not example_files:
+        errors.append("No markdown transcripts found in examples/")
+        return
+    for ex_file in example_files:
+        check_links(ex_file, ex_file.read_text(encoding="utf-8"), errors)
+
+
+def validate_install_script(errors: list[str]) -> None:
+    if not INSTALL_SH.is_file():
+        errors.append("Missing scripts/install.sh")
+        return
+    if not os.access(INSTALL_SH, os.X_OK):
+        errors.append("scripts/install.sh is not executable (run chmod +x scripts/install.sh)")
+
+
+def validate_support_files(errors: list[str]) -> None:
+    if not LICENSE_FILE.is_file():
+        errors.append("Missing LICENSE file")
+    if not COACH_LOG_TEMPLATE.is_file():
+        errors.append("Missing coach_log.template.md")
+
+
 def validate_readme(errors: list[str]) -> None:
     if not README_MD.is_file():
         errors.append("Missing README.md")
@@ -203,8 +304,12 @@ def validate_readme(errors: list[str]) -> None:
 
 def main() -> int:
     errors: list[str] = []
-    skill_count = validate_skills(errors)
+    skill_names = validate_skills(errors)
     validate_plugin(errors)
+    validate_evals(skill_names, errors)
+    validate_examples(errors)
+    validate_install_script(errors)
+    validate_support_files(errors)
     validate_readme(errors)
 
     if errors:
@@ -213,7 +318,10 @@ def main() -> int:
             print(f"  - {err}")
         return 1
 
-    print(f"Validation PASSED: {skill_count} skills, plugin.json, and README.md verified.")
+    print(
+        f"Validation PASSED: {len(skill_names)} skills, plugin.json, "
+        "evals/trigger_cases.json, examples/, scripts/install.sh, and README.md verified."
+    )
     return 0
 
 

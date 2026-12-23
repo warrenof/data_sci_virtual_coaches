@@ -468,6 +468,71 @@
   .lib-note { color: var(--text); line-height: 1.45; }
 
   .algo-empty { text-align: center; padding: 48px 16px; color: var(--muted); font-size: 13px; }
+
+  /* ── PROJECT INPUT & PHASE NOTES ── */
+  .project-input {
+    font-family: var(--mono);
+    font-size: 10px;
+    width: 112px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .project-input:focus { border-color: var(--info-acc); }
+  .project-input::placeholder { color: var(--muted); }
+
+  .btn-sm.is-ok {
+    border-color: var(--ok-acc);
+    color: var(--ok-acc);
+    background: var(--ok);
+  }
+
+  .phase-notes-wrap {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border2);
+  }
+  .phase-notes-label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .phase-note {
+    width: 100%;
+    min-height: 54px;
+    resize: vertical;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 7px 10px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .phase-note:focus { border-color: var(--info-acc); }
+  .phase-note::placeholder { color: var(--muted); }
+
+  .at-classification { background: #0d2a3d; color: #38bdf8; border-color: #0284c7; }
+  .at-timeseries     { background: #2d1b0d; color: #fdba74; border-color: #ea580c; }
+
+  @media (max-width: 900px) {
+    .site-header { height: auto; flex-wrap: wrap; padding: 6px 12px; gap: 6px; }
+    .site-title { border-right: none; padding-right: 8px; }
+    .header-right { border-left: none; padding-left: 0; flex-wrap: wrap; }
+    .tab-nav { flex-wrap: wrap; }
+    .tab-btn { padding: 6px 10px; }
+  }
 </style>
 </head>
 <body>
@@ -477,23 +542,31 @@
 
   <nav class="tab-nav">
     <button class="tab-btn active" onclick="switchTab('workflow', this)">
-      Workflow <span class="tab-badge">14</span>
+      Regression <span class="tab-badge">14</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('classification', this)">
+      Classification <span class="tab-badge">14</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('timeseries', this)">
+      Time Series <span class="tab-badge">14</span>
     </button>
     <button class="tab-btn" onclick="switchTab('algos', this)">
-      Algorithms <span class="tab-badge">13</span>
+      Algorithms <span class="tab-badge">16</span>
     </button>
   </nav>
 
   <div class="header-right" id="workflowControls">
+    <input type="text" class="project-input" id="projectNameInput" value="default" placeholder="project name" title="Project name for saved progress" aria-label="Project name">
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     <span class="progress-label" id="progressLabel">0 / 14</span>
     <button class="btn-sm" onclick="expandAll()">expand</button>
     <button class="btn-sm" onclick="collapseAll()">collapse</button>
+    <button class="btn-sm" id="exportBtn" onclick="exportCoachLog()">export .md</button>
     <button class="btn-sm" onclick="resetProgress()">reset</button>
   </div>
 
   <div class="header-right" id="algoControls" style="display:none;">
-    <span class="algo-count" id="algoCountHeader">13 algorithms</span>
+    <span class="algo-count" id="algoCountHeader">16 algorithms</span>
   </div>
 </header>
 
@@ -998,7 +1071,597 @@
 
 
 <!-- ═══════════════════════════════════════════════
-     TAB 2 — ALGORITHMS
+     TAB 2 — TABULAR CLASSIFICATION
+════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-classification">
+<div class="container" id="classificationContainer">
+
+  <div class="phase" id="clf-phase-1">
+    <div class="phase-header" onclick="togglePhase('clf-phase-1')">
+      <span class="phase-num">01</span>
+      <span class="phase-title">EDA — Classes, Leakage &amp; Empirical Ceiling</span>
+      <span class="phase-tag tag-gate">GATE</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'clf-phase-1')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Schema audit — n_rows, n_cols, dtypes, null rates, and exact class prevalence</li>
+        <li>Duplicate feature-vector check — conflicting labels give empirical Bayes error / ceiling</li>
+        <li>Leakage audit — inspect IDs, timestamps, status flags, and post-outcome columns</li>
+        <li>Feature audit — categorical cardinality, rare categories (&lt;10 rows), near-constant cols</li>
+        <li>Univariate signal scan — mutual info, univariate AUC, Cramér's V vs target</li>
+        <li>Train / evaluation drift check — prevalence shifts and unseen categories</li>
+      </ul>
+      <div class="decision-block">
+        <div class="q">? Minority class &lt; 10%?</div>
+        <div class="branch branch-yes"><span class="branch-label">YES</span> Imbalanced target — disqualify raw accuracy as primary metric.</div>
+        <div class="branch branch-no"><span class="branch-label">NO</span> Still compare against prior baseline and check FP vs FN costs.</div>
+      </div>
+      <div class="stop-block">
+        <div class="s-head">⛔ STOP — Post-outcome leakage</div>
+        Remove any column recorded after the label is determined before building a single feature or model.
+      </div>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="clf-phase-2">
+    <div class="phase-header" onclick="togglePhase('clf-phase-2')">
+      <span class="phase-num">02</span>
+      <span class="phase-title">CV Design — Stratified &amp; Grouped Splits</span>
+      <span class="phase-tag tag-gate">GATE</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'clf-phase-2')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Use StratifiedKFold for standard IID tabular data</li>
+        <li>Use StratifiedGroupKFold if duplicate vectors or repeated entity IDs exist</li>
+        <li>Check class prevalence and minority counts in every fold</li>
+        <li>Verify zero entity/group overlap across train and validation folds</li>
+        <li>Record dummy prior-probability baseline (log-loss, Brier, ROC-AUC 0.50, PR-AUC = prevalence)</li>
+      </ul>
+      <div class="warn-block">
+        <div class="w-head">⚠ Temporal order present?</div>
+        Stop and switch to the Time Series tab — shuffled KFold leaks future label regimes.
+      </div>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="clf-phase-3">
+    <div class="phase-header" onclick="togglePhase('clf-phase-3')">
+      <span class="phase-num">03</span>
+      <span class="phase-title">Baseline — Signal Floor Beyond Majority Class</span>
+      <span class="phase-tag tag-build">BUILD</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'clf-phase-3')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Fit regularised Logistic Regression (or shallow tree) on dominant feature only</li>
+        <li>Record OOF Log-Loss, ROC-AUC, and PR-AUC plus per-fold std</li>
+        <li>Add top-N features by mutual info one at a time until marginal gain flattens</li>
+        <li>Note the feature count at the signal floor</li>
+      </ul>
+      <div class="warn-block">
+        <div class="w-head">⚠ Accuracy trap on imbalanced data</div>
+        Predicting all-zero on a 5% positive rate gets 95% accuracy and zero utility. Anchor against prior log-loss and PR-AUC.
+      </div>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="clf-phase-4">
+    <div class="phase-header" onclick="togglePhase('clf-phase-4')">
+      <span class="phase-num">04</span>
+      <span class="phase-title">Encoding &amp; Resampling Discipline</span>
+      <span class="phase-tag tag-gate">GATE</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'clf-phase-4')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Linear models — OHE + scaling wrapped inside each fold Pipeline</li>
+        <li>Tree models — compare Ordinal, OOF Smoothed TE (alpha 10–20), and OHE/native per fold</li>
+        <li>Compare no resampling vs class_weight / scale_pos_weight vs strictly in-fold resampling</li>
+      </ul>
+      <div class="stop-block">
+        <div class="s-head">⛔ STOP — Pre-split SMOTE / resampling / TE leakage</div>
+        Fitting SMOTE, oversampling, scalers, or target encoding before splitting leaks validation patterns into training folds and wildly inflates OOF scores.
+      </div>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="clf-phase-5">
+    <div class="phase-header" onclick="togglePhase('clf-phase-5')">
+      <span class="phase-num">05</span>
+      <span class="phase-title">Metric &amp; Imbalance Strategy</span>
+      <span class="phase-tag tag-check">CHECK</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'clf-phase-5')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Separate ranking/probability quality (Log-Loss, Brier, ROC-AUC, PR-AUC) from decision threshold metrics</li>
+        <li>Lock primary modelling metric + secondary sanity metric + downstream decision metric</li>
+      </ul>
+      <div class="decision-block">
+        <div class="q">? Positive rate &lt; 10% and false alarms are costly?</div>
+        <div class="branch branch-yes"><span class="branch-label">YES</span> Prefer PR-AUC over ROC-AUC (true negatives inflate ROC-AUC).</div>
+        <div class="branch branch-no"><span class="branch-label">NO</span> Pair ROC-AUC with Log-Loss or Brier Score.</div>
+      </div>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="clf-phase-6">
+    <div class="phase-header" onclick="togglePhase('clf-phase-6')">
+      <span class="phase-num">06</span>
+      <span class="phase-title">Modelling — Structured Complexity Ladder</span>
+      <span class="phase-tag tag-build">BUILD</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'clf-phase-6')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Start: regularised Logistic Regression (strong, well-calibrated, distinct inductive bias)</li>
+        <li>Add: LightGBM &amp; XGBoost using best encoding from Phase 4</li>
+        <li>Add: CatBoost when categoricals are complex (ordered target statistics)</li>
+        <li>Build per-fold comparison table: Log-Loss, ROC-AUC, PR-AUC, runtime</li>
+      </ul>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="clf-phase-7">
+    <div class="phase-header" onclick="togglePhase('clf-phase-7')">
+      <span class="phase-num">07</span>
+      <span class="phase-title">Hyperparameter Tuning — Proper Scoring Rules</span>
+      <span class="phase-tag tag-warn">PITFALL</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'clf-phase-7')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Coarse grid first (20–50 trials, log-scale lr and regularisation)</li>
+        <li>Tune on Log-Loss / Brier / PR-AUC — never raw thresholded accuracy or noisy F1</li>
+        <li>Plot learning curves — watch for convergence trap (lr &lt; 0.02 capping out early)</li>
+        <li>Run Bayesian TPE / CMA-ES fine search only in narrowed sensible region</li>
+      </ul>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="clf-phase-8">
+    <div class="phase-header" onclick="togglePhase('clf-phase-8')">
+      <span class="phase-num">08</span>
+      <span class="phase-title">Probability Calibration</span>
+      <span class="phase-tag tag-check">CHECK</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'clf-phase-8')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Inspect reliability diagram (check bin sample counts!), Brier Score, and ECE on OOF predictions</li>
+        <li>Compare uncalibrated vs Platt/sigmoid vs isotonic regression — fit strictly out-of-fold</li>
+        <li>Confirm class-weighted or resampled models are recalibrated before cost thresholding</li>
+      </ul>
+      <div class="rule-block">
+        <strong>Small positive counts (&lt; 1,000)</strong>
+        Prefer Platt / sigmoid scaling over isotonic regression — isotonic overfits small calibration sets quickly.
+      </div>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="clf-phase-9">
+    <div class="phase-header" onclick="togglePhase('clf-phase-9')">
+      <span class="phase-num">09</span>
+      <span class="phase-title">Ensemble — Diversity Audit Before Blending</span>
+      <span class="phase-tag tag-check">CHECK</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'clf-phase-9')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Compute OOF log-loss residual correlation (<code>y − p̂</code>) and rank disagreement</li>
+        <li>Compare blending in probability space vs log-odds (logit) space</li>
+        <li>Optimise weights strictly on OOF Log-Loss / Brier</li>
+      </ul>
+      <div class="decision-block">
+        <div class="q">? Pair residual correlation &gt; 0.90?</div>
+        <div class="branch branch-yes"><span class="branch-label">YES</span> Redundant models — add Logistic Regression, MLP, or different encoding/family.</div>
+        <div class="branch branch-no"><span class="branch-label">NO</span> Keep models that add genuine error diversity (r &lt; 0.70 with ensemble).</div>
+      </div>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="clf-phase-10">
+    <div class="phase-header" onclick="togglePhase('clf-phase-10')">
+      <span class="phase-num">10</span>
+      <span class="phase-title">Blend Saturation &amp; Feature Engineering</span>
+      <span class="phase-tag tag-build">BUILD</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'clf-phase-10')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Saturation test: if blend gain &lt; 20% of isolated base-model gain, stop tuning that model</li>
+        <li>Size FE parameter budget to <code>n_minority / 10</code> to <code>n_minority / 20</code> (not total n_rows)</li>
+        <li>Inspect highest log-loss false positives &amp; false negatives to hunt real signal</li>
+        <li>Add candidate features one at a time and verify consistent per-fold Log-Loss improvement</li>
+      </ul>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="clf-phase-11">
+    <div class="phase-header" onclick="togglePhase('clf-phase-11')">
+      <span class="phase-num">11</span>
+      <span class="phase-title">Threshold Optimisation &amp; Cost Matrix</span>
+      <span class="phase-tag tag-gate">GATE</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'clf-phase-11')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Write explicit FP vs FN cost (or capacity constraint like top-K alerts per week)</li>
+        <li>Plot precision, recall, F-beta, and expected cost across thresholds on OOF calibrated probabilities</li>
+        <li>Verify fold-optimal thresholds cluster stably (flat plateau beats brittle spike)</li>
+      </ul>
+      <div class="stop-block">
+        <div class="s-head">⛔ STOP — Tuning threshold on test set</div>
+        Lock the operating threshold on OOF probabilities before running final holdout evaluation once.
+      </div>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="clf-phase-12">
+    <div class="phase-header" onclick="togglePhase('clf-phase-12')">
+      <span class="phase-num">12</span>
+      <span class="phase-title">Train / Evaluation Gap Diagnosis</span>
+      <span class="phase-tag tag-check">CHECK</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'clf-phase-12')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Compare OOF vs evaluation on Log-Loss, ROC-AUC, PR-AUC, and locked-threshold recall/precision</li>
+        <li>Distinguish prior shift (base rate changed) vs covariate shift vs concept drift</li>
+        <li>Run adversarial validation (train vs eval classifier; AUC &gt; 0.60 signals measurable drift)</li>
+        <li>Quantify fraction of rows hitting unseen categories</li>
+      </ul>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="clf-phase-13">
+    <div class="phase-header" onclick="togglePhase('clf-phase-13')">
+      <span class="phase-num">13</span>
+      <span class="phase-title">Final Model Selection — Choosing What to Ship</span>
+      <span class="phase-tag tag-warn">PITFALL</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'clf-phase-13')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Select calibrated blend minimising fold-stable OOF Log-Loss / Brier (not single-split spike)</li>
+        <li>Apply the two-candidate rule: diversity blend vs simplest model within negligible gap</li>
+        <li>Lock model + calibrator + operating threshold prior to single final holdout check</li>
+      </ul>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="clf-phase-14">
+    <div class="phase-header" onclick="togglePhase('clf-phase-14')">
+      <span class="phase-num">14</span>
+      <span class="phase-title">Ceiling &amp; Slice Error Analysis</span>
+      <span class="phase-tag tag-gate">GATE</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'clf-phase-14')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Compare final OOF against empirical Bayes ceiling from Phase 1 duplicate conflicts</li>
+        <li>Audit FP/FN rates and calibration inside key subgroup slices (region, tenure, demographic, missingness)</li>
+        <li>Document ship decision, worst slice failure mode, and highest-leverage data improvement</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+     TAB 3 — TIME SERIES
+════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-timeseries">
+<div class="container" id="timeseriesContainer">
+
+  <div class="phase" id="ts-phase-1">
+    <div class="phase-header" onclick="togglePhase('ts-phase-1')">
+      <span class="phase-num">01</span>
+      <span class="phase-title">EDA — Topology, Horizon &amp; Stationarity</span>
+      <span class="phase-tag tag-gate">GATE</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'ts-phase-1')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Structure audit — single long series, panel (n_series, lengths), or multivariate?</li>
+        <li>Frequency &amp; regularity — fixed interval or irregular timestamps / missing gaps?</li>
+        <li>Horizon — one-step, fixed multi-step, or variable?</li>
+        <li>Target analysis — trend (stochastic vs deterministic), seasonality period, skew (&gt;1.5?)</li>
+        <li>Stationarity check — ADF and/or KPSS test + ACF/PACF lag scan</li>
+        <li>Panel duplicate ceiling (if applicable) + train/eval regime shift check</li>
+      </ul>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="ts-phase-2">
+    <div class="phase-header" onclick="togglePhase('ts-phase-2')">
+      <span class="phase-num">02</span>
+      <span class="phase-title">CV Design — Walk-Forward &amp; Horizon Gap</span>
+      <span class="phase-tag tag-gate">GATE</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'ts-phase-2')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Single series — expanding-window (walk-forward) or rolling-window split</li>
+        <li>Panel data — align train end strictly before val start across ALL series</li>
+        <li>Multi-step horizon — enforce gap ≥ horizon between train end and validation start</li>
+        <li>Assert zero validation timestamps ≤ any training timestamp in the same fold</li>
+        <li>Plot per-fold target stats and record null + naive lag-1 persistence baseline</li>
+      </ul>
+      <div class="stop-block">
+        <div class="s-head">⛔ STOP — Never shuffle time</div>
+        Standard KFold is a temporal leakage bug. Shuffling leaks adjacent future observations directly into training.
+      </div>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="ts-phase-3">
+    <div class="phase-header" onclick="togglePhase('ts-phase-3')">
+      <span class="phase-num">03</span>
+      <span class="phase-title">Baseline — Naive &amp; Seasonal-Naive Floor</span>
+      <span class="phase-tag tag-build">BUILD</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'ts-phase-3')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Record naive persistence (last value) AND seasonal-naive baseline — mandatory floor</li>
+        <li>Fit dominant lag/feature only with no tuning; check fold variance (std &gt; 0.05?)</li>
+        <li>Add top-N lag/rolling/exogenous features one at a time while delta R² &gt; 0.005</li>
+      </ul>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="ts-phase-4">
+    <div class="phase-header" onclick="togglePhase('ts-phase-4')">
+      <span class="phase-num">04</span>
+      <span class="phase-title">Feature Construction — Lags &amp; Inference-Time Audit</span>
+      <span class="phase-tag tag-gate">GATE</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'ts-phase-4')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Lag features chosen from Phase 1 ACF/PACF and valid for the target horizon</li>
+        <li>Rolling stats (mean/std/min/max) computed strictly on past data (shift before rolling)</li>
+        <li>Calendar / holiday / Fourier features aligned to detected seasonality period</li>
+        <li>High-cardinality panel IDs — compute smoothed TE strictly from past data per fold</li>
+      </ul>
+      <div class="stop-block">
+        <div class="s-head">⛔ STOP — Exogenous &amp; TE look-ahead leakage</div>
+        Any exogenous variable unavailable at forecast origin, or target encoding fit on the full series, invalidates backtest scores immediately.
+      </div>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="ts-phase-5">
+    <div class="phase-header" onclick="togglePhase('ts-phase-5')">
+      <span class="phase-num">05</span>
+      <span class="phase-title">Target Transformation &amp; Inversion Check</span>
+      <span class="phase-tag tag-check">CHECK</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'ts-phase-5')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Non-stationary — justify differencing vs modelling level directly with trend features</li>
+        <li>Skew &gt; 1.5 — test log1p vs raw; score strictly on original scale after inversion</li>
+        <li>Round-trip test a known sample to prove un-differencing / expm1 inversion is exact</li>
+        <li>Check within-regime residual skew after transform</li>
+      </ul>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="ts-phase-6">
+    <div class="phase-header" onclick="togglePhase('ts-phase-6')">
+      <span class="phase-num">06</span>
+      <span class="phase-title">Modelling — Complexity Ladder &amp; Horizon Strategy</span>
+      <span class="phase-tag tag-build">BUILD</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'ts-phase-6')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Start: naive / seasonal-naive → ETS or ARIMA-family (single series) / simple lag GBM</li>
+        <li>Add: LightGBM &amp; XGBoost with engineered lag/rolling/calendar features</li>
+        <li>Add: CatBoost for complex panel categoricals</li>
+        <li>Commit explicitly to multi-step strategy: direct vs recursive vs multi-output</li>
+        <li>Compare every model in a per-fold table alongside naive / seasonal-naive baselines</li>
+      </ul>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="ts-phase-7">
+    <div class="phase-header" onclick="togglePhase('ts-phase-7')">
+      <span class="phase-num">07</span>
+      <span class="phase-title">Hyperparameter Tuning — Walk-Forward Safe</span>
+      <span class="phase-tag tag-warn">PITFALL</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'ts-phase-7')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Coarse grid first (20–50 trials, log-scale lr) + learning-curve check (lr ≥ 0.02 floor)</li>
+        <li>Confirm tuning loop uses exact walk-forward CV from Phase 2 — never shuffled</li>
+        <li>Fine search (Bayesian TPE / CMA-ES) adopted only if gain &gt; 0.003 R²</li>
+      </ul>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="ts-phase-8">
+    <div class="phase-header" onclick="togglePhase('ts-phase-8')">
+      <span class="phase-num">08</span>
+      <span class="phase-title">Ensemble — Fold-Stable Diversity Audit</span>
+      <span class="phase-tag tag-check">CHECK</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'ts-phase-8')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Compute OOF residual correlation matrix per fold (not just aggregate)</li>
+        <li>Pair r &gt; 0.90 → redundant; pair statistical TS + GBM + linear seasonal model</li>
+        <li>Include weaker model only if residual r &lt; 0.70 with ensemble</li>
+      </ul>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="ts-phase-9">
+    <div class="phase-header" onclick="togglePhase('ts-phase-9')">
+      <span class="phase-num">09</span>
+      <span class="phase-title">Blend Saturation Diagnosis</span>
+      <span class="phase-tag tag-check">CHECK</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'ts-phase-9')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Improve one base model in isolation and record its Δ OOF</li>
+        <li>If blend gain &lt; 20% of isolated gain → saturated; stop tuning that model</li>
+      </ul>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="ts-phase-10">
+    <div class="phase-header" onclick="togglePhase('ts-phase-10')">
+      <span class="phase-num">10</span>
+      <span class="phase-title">Feature Engineering — Residual Signal Hunting</span>
+      <span class="phase-tag tag-build">BUILD</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'ts-phase-10')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Adjust FE budget (n/10 to n/20) downward for strong autocorrelation (smaller effective n)</li>
+        <li>Correlate candidates with within-regime residuals (&gt;0.15) and test on walk-forward CV</li>
+        <li>Re-verify inference-time availability for every single new feature</li>
+        <li>Stop adding when Δ R² per feature drops below 0.001</li>
+      </ul>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="ts-phase-11">
+    <div class="phase-header" onclick="togglePhase('ts-phase-11')">
+      <span class="phase-num">11</span>
+      <span class="phase-title">Post-Processing — Stability &amp; Leakage Traps</span>
+      <span class="phase-tag tag-warn">PITFALL</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'ts-phase-11')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Recursive multi-step? Check OOF error growth across horizon steps for blow-up</li>
+        <li>Panel group override only if group size ≥ 30 observations and holdout-verified</li>
+      </ul>
+      <div class="stop-block">
+        <div class="s-head">⛔ STOP — Self-training on predicted future values</div>
+        Feeding your own forecasts back as training truth compounds error and inflates backtests without surviving live deployment.
+      </div>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="ts-phase-12">
+    <div class="phase-header" onclick="togglePhase('ts-phase-12')">
+      <span class="phase-num">12</span>
+      <span class="phase-title">Train / Evaluation Gap — Regime Shift First</span>
+      <span class="phase-tag tag-check">CHECK</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'ts-phase-12')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Compare OOF error → holdout/LB gap against horizon-adjusted expectation</li>
+        <li>Inspect trend, seasonality amplitude, and volatility shifts between train and eval windows</li>
+        <li>Test whether training spans any structural break or if recency weighting helps</li>
+      </ul>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="ts-phase-13">
+    <div class="phase-header" onclick="togglePhase('ts-phase-13')">
+      <span class="phase-num">13</span>
+      <span class="phase-title">Final Model Selection — Robustness Across Regimes</span>
+      <span class="phase-tag tag-warn">PITFALL</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'ts-phase-13')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Check fold-stability of residual correlations across time windows</li>
+        <li>Prefer the diversity / regime-robust blend over a model that peaks in only one window</li>
+        <li>Lock final blend prior to untouched holdout evaluation</li>
+      </ul>
+    </div>
+  </div>
+  <div class="phase-connector">│</div>
+
+  <div class="phase" id="ts-phase-14">
+    <div class="phase-header" onclick="togglePhase('ts-phase-14')">
+      <span class="phase-num">14</span>
+      <span class="phase-title">Ceiling Analysis — Noise Floor &amp; Heteroscedasticity</span>
+      <span class="phase-tag tag-gate">GATE</span>
+      <span class="phase-chevron">▶</span>
+      <div class="done-check" onclick="toggleDone(event,'ts-phase-14')">✓</div>
+    </div>
+    <div class="phase-body">
+      <ul class="checklist">
+        <li>Compare best OOF against theoretical ceiling (if panel) and naive/seasonal-naive variance</li>
+        <li>Inspect residuals over time: level/volatility scaling → heteroscedasticity (transforms/WLS)</li>
+        <li>Gap &lt; 0.05 to ceiling → noise-floor territory; stop optimising and ship</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════
+     TAB 4 — ALGORITHMS
 ════════════════════════════════════════════════ -->
 <div class="tab-panel" id="tab-algos">
 <div class="algo-container">
@@ -1016,6 +1679,8 @@
       <button class="filter-btn" data-cat="instance" onclick="setAlgoFilter('instance',this)">Instance-based</button>
       <button class="filter-btn" data-cat="neural" onclick="setAlgoFilter('neural',this)">Neural</button>
       <button class="filter-btn" data-cat="kernel" onclick="setAlgoFilter('kernel',this)">Kernel</button>
+      <button class="filter-btn" data-cat="classification" onclick="setAlgoFilter('classification',this)">Classification</button>
+      <button class="filter-btn" data-cat="timeseries" onclick="setAlgoFilter('timeseries',this)">Time Series</button>
     </div>
     <span class="algo-count" id="algoCount"></span>
   </div>
@@ -1027,37 +1692,230 @@
 </div>
 
 <script>
+const STORAGE_KEY = 'ds_ref_state_v2';
+const WORKFLOW_TABS = {
+  workflow:       { label: 'Tabular Regression',    containerId: 'phaseContainer' },
+  classification: { label: 'Tabular Classification', containerId: 'classificationContainer' },
+  timeseries:     { label: 'Time Series',           containerId: 'timeseriesContainer' },
+};
+let activeTab = 'workflow';
+
+function getProjectName() {
+  const el = document.getElementById('projectNameInput');
+  const raw = el ? el.value.trim() : '';
+  return raw || 'default';
+}
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveStore(store) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  } catch (_) {}
+}
+
+function getTabState(tabKey) {
+  const store = loadStore();
+  const proj = getProjectName();
+  const projState = (store[proj] && store[proj][tabKey]) || { done: [], notes: {} };
+  return {
+    done: Array.isArray(projState.done) ? projState.done : [],
+    notes: projState.notes && typeof projState.notes === 'object' ? projState.notes : {},
+  };
+}
+
+function setTabState(tabKey, state) {
+  const store = loadStore();
+  const proj = getProjectName();
+  if (!store[proj]) store[proj] = {};
+  store[proj][tabKey] = state;
+  saveStore(store);
+}
+
+function injectPhaseNotes() {
+  Object.keys(WORKFLOW_TABS).forEach(tabKey => {
+    const container = document.getElementById(WORKFLOW_TABS[tabKey].containerId);
+    if (!container) return;
+    container.querySelectorAll('.phase').forEach(phaseEl => {
+      const body = phaseEl.querySelector('.phase-body');
+      if (!body || body.querySelector('.phase-notes-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'phase-notes-wrap';
+      const label = document.createElement('label');
+      label.className = 'phase-notes-label';
+      label.textContent = 'Phase notes / metrics (saved locally & exported to coach_log.md)';
+      const ta = document.createElement('textarea');
+      ta.className = 'phase-note';
+      ta.placeholder = 'Log metrics, verdicts, warnings, or open questions for this phase...';
+      ta.dataset.phaseId = phaseEl.id;
+      ta.dataset.tabKey = tabKey;
+      ta.addEventListener('input', () => {
+        const st = getTabState(tabKey);
+        if (ta.value.trim()) st.notes[phaseEl.id] = ta.value;
+        else delete st.notes[phaseEl.id];
+        setTabState(tabKey, st);
+      });
+      wrap.appendChild(label);
+      wrap.appendChild(ta);
+      body.appendChild(wrap);
+    });
+  });
+}
+
+function applySavedState() {
+  Object.keys(WORKFLOW_TABS).forEach(tabKey => {
+    const container = document.getElementById(WORKFLOW_TABS[tabKey].containerId);
+    if (!container) return;
+    const st = getTabState(tabKey);
+    const doneSet = new Set(st.done);
+    container.querySelectorAll('.phase').forEach(phaseEl => {
+      phaseEl.classList.toggle('is-done', doneSet.has(phaseEl.id));
+      const ta = phaseEl.querySelector('.phase-note');
+      if (ta) ta.value = st.notes[phaseEl.id] || '';
+    });
+  });
+  updateProgress();
+}
+
 /* ── TAB SWITCHING ── */
 function switchTab(tab, btn) {
+  activeTab = tab;
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-' + tab).classList.add('active');
   btn.classList.add('active');
-  document.getElementById('workflowControls').style.display = tab === 'workflow' ? 'flex' : 'none';
-  document.getElementById('algoControls').style.display   = tab === 'algos'    ? 'flex' : 'none';
+  const isWorkflow = Object.prototype.hasOwnProperty.call(WORKFLOW_TABS, tab);
+  document.getElementById('workflowControls').style.display = isWorkflow ? 'flex' : 'none';
+  document.getElementById('algoControls').style.display     = tab === 'algos' ? 'flex' : 'none';
+  if (isWorkflow) updateProgress();
 }
 
 /* ── WORKFLOW FUNCTIONS ── */
+function activeContainer() {
+  const cfg = WORKFLOW_TABS[activeTab];
+  return cfg ? document.getElementById(cfg.containerId) : null;
+}
+
 function togglePhase(id) { document.getElementById(id).classList.toggle('is-open'); }
 
 function toggleDone(event, id) {
   event.stopPropagation();
-  document.getElementById(id).classList.toggle('is-done');
+  const phaseEl = document.getElementById(id);
+  phaseEl.classList.toggle('is-done');
+  const tabKey = Object.keys(WORKFLOW_TABS).find(k => {
+    const c = document.getElementById(WORKFLOW_TABS[k].containerId);
+    return c && c.contains(phaseEl);
+  });
+  if (tabKey) {
+    const container = document.getElementById(WORKFLOW_TABS[tabKey].containerId);
+    const st = getTabState(tabKey);
+    st.done = Array.from(container.querySelectorAll('.phase.is-done')).map(el => el.id);
+    setTabState(tabKey, st);
+  }
   updateProgress();
 }
 
 function updateProgress() {
-  const done = document.querySelectorAll('.phase.is-done').length;
-  document.getElementById('progressFill').style.width = (done / 14 * 100) + '%';
-  document.getElementById('progressLabel').textContent = done + ' / 14';
+  const container = activeContainer();
+  if (!container) return;
+  const total = container.querySelectorAll('.phase').length || 14;
+  const done  = container.querySelectorAll('.phase.is-done').length;
+  document.getElementById('progressFill').style.width = (done / total * 100) + '%';
+  document.getElementById('progressLabel').textContent = done + ' / ' + total;
 }
 
-function expandAll()    { document.querySelectorAll('.phase').forEach(p => p.classList.add('is-open')); }
-function collapseAll()  { document.querySelectorAll('.phase').forEach(p => p.classList.remove('is-open')); }
-function resetProgress(){ document.querySelectorAll('.phase').forEach(p => p.classList.remove('is-done')); updateProgress(); }
+function expandAll() {
+  const c = activeContainer();
+  if (c) c.querySelectorAll('.phase').forEach(p => p.classList.add('is-open'));
+}
+
+function collapseAll() {
+  const c = activeContainer();
+  if (c) c.querySelectorAll('.phase').forEach(p => p.classList.remove('is-open'));
+}
+
+function resetProgress() {
+  const c = activeContainer();
+  if (!c) return;
+  c.querySelectorAll('.phase').forEach(p => {
+    p.classList.remove('is-done');
+    const ta = p.querySelector('.phase-note');
+    if (ta) ta.value = '';
+  });
+  setTabState(activeTab, { done: [], notes: {} });
+  updateProgress();
+}
+
+function exportCoachLog() {
+  const c = activeContainer();
+  if (!c) return;
+  const proj = getProjectName();
+  const trackLabel = WORKFLOW_TABS[activeTab].label;
+  const phases = Array.from(c.querySelectorAll('.phase'));
+  const doneCount = phases.filter(p => p.classList.contains('is-done')).length;
+  const today = new Date().toISOString().slice(0, 10);
+
+  const lines = [
+    `# Coach Log — ${proj}`,
+    '',
+    `- **Project Name**: ${proj}`,
+    `- **Track**: ${trackLabel}`,
+    `- **Exported Date**: ${today}`,
+    `- **Progress**: ${doneCount} / ${phases.length} phases marked done`,
+    '',
+    '## Phase Verdict Log',
+    '',
+    '| Phase | Done | Title | Notes / Metrics |',
+    '|---|---|---|---|',
+  ];
+
+  phases.forEach(p => {
+    const num = (p.querySelector('.phase-num')?.textContent || '').trim();
+    const title = (p.querySelector('.phase-title')?.textContent || '').trim().replace(/\|/g, '\\|');
+    const done = p.classList.contains('is-done') ? '[x]' : '[ ]';
+    const note = (p.querySelector('.phase-note')?.value || '').trim().replace(/\r?\n/g, ' / ').replace(/\|/g, '\\|');
+    lines.push(`| ${num} | ${done} | ${title} | ${note} |`);
+  });
+
+  lines.push('', '## Next Diagnostic Question / Action', '', '- ');
+  const md = lines.join('\n') + '\n';
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(md).catch(() => {});
+  }
+
+  const slug = proj.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'project';
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${slug}-${activeTab}-coach-log.md`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+
+  const btn = document.getElementById('exportBtn');
+  if (btn) {
+    const orig = btn.textContent;
+    btn.textContent = 'exported ✓';
+    btn.classList.add('is-ok');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('is-ok'); }, 1500);
+  }
+}
 
 document.addEventListener('keydown', e => {
-  if (document.getElementById('tab-workflow').classList.contains('active')) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = (document.activeElement && document.activeElement.tagName || '').toUpperCase();
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (Object.prototype.hasOwnProperty.call(WORKFLOW_TABS, activeTab)) {
     if (e.key === 'e') expandAll();
     if (e.key === 'c') collapseAll();
   }
@@ -1242,12 +2100,51 @@ const ALGOS = [
       {name:"pgmpy", note:"Probabilistic graphical models. For causal DAG specification and Bayesian network learning."},
     ]
   },
+  {
+    name: "Logistic Regression",
+    cat: "classification", tags: ["linear","classification"],
+    icon: "LOG", iconBg: "#0d2a3d", iconColor: "#38bdf8",
+    desc: "Regularised linear classifier producing log-odds probabilities directly via sigmoid or softmax.",
+    strengths: "Fast, interpretable coefficients, naturally well-calibrated probabilities when features are scaled. Genuinely different inductive bias from tree models — strong blend partner for classification ensembles.",
+    weaknesses: "Linear decision boundary unless interactions or splines are engineered explicitly. Requires OHE for categoricals and scaling for regularisation.",
+    useWhen: "First serious baseline for any binary or multiclass problem. High-dimensional sparse features. Whenever calibrated probabilities or ensemble diversity with GBMs matter.",
+    libs: [
+      {name:"sklearn", note:"LogisticRegression / LogisticRegressionCV. Always scale numerics inside the CV pipeline."},
+      {name:"statsmodels", note:"Logit for inference, standard errors, p-values, and odds ratios."},
+    ]
+  },
+  {
+    name: "ETS / ARIMA / SARIMAX",
+    cat: "timeseries", tags: ["timeseries"],
+    icon: "TS", iconBg: "#2d1b0d", iconColor: "#fdba74",
+    desc: "Classical statistical state-space and autoregressive forecasting models for ordered series.",
+    strengths: "Explicit decomposition of trend, seasonality, and autocorrelation. Produces native prediction intervals. Strong baseline on single short-to-medium series and great ensemble diversity alongside lag-based GBMs.",
+    weaknesses: "Assumes regular cadence and linear structure. Scales awkwardly to thousands of heterogeneous panel series without global models.",
+    useWhen: "Single series forecasting baseline (always compare against seasonal-naive). When calibrated forecast intervals or classical statistical diagnostics matter.",
+    libs: [
+      {name:"statsmodels", note:"ETSModel, SARIMAX, AutoReg — transparent diagnostics and ACF/PACF integration."},
+      {name:"statsforecast", note:"Nixtla's fast AutoARIMA / AutoETS implementations for many series."},
+      {name:"sktime / Darts", note:"Unified forecasting interfaces with walk-forward CV helpers."},
+    ]
+  },
+  {
+    name: "Probability Calibration (Platt & Isotonic)",
+    cat: "classification", tags: ["classification"],
+    icon: "CAL", iconBg: "#0d2a3d", iconColor: "#38bdf8",
+    desc: "Post-hoc monotonic mapping turning raw classifier scores into trustworthy, well-calibrated probabilities.",
+    strengths: "Fixes over-/under-confident tree, SVM, and class-weighted probability estimates while preserving rank order (ROC-AUC). Essential before expected-value or cost-matrix thresholding.",
+    weaknesses: "Isotonic regression overfits small calibration sets (< 1,000 positives). Platt scaling assumes a roughly sigmoid distortion. Must be fit strictly out-of-fold.",
+    useWhen: "Reliability diagrams diverge from the diagonal, Brier/Log-Loss lags strong AUC, or class weighting / resampling altered base rates.",
+    libs: [
+      {name:"sklearn", note:"CalibratedClassifierCV (cv='prefit' on held-out calibration split or built-in CV)."},
+    ]
+  },
 ];
 
 let algoFilter = 'all';
 
 function tagClass(t) {
-  const m = {tree:'at-tree',linear:'at-linear',bayesian:'at-bayesian',instance:'at-instance',neural:'at-neural',ensemble:'at-ensemble',kernel:'at-kernel'};
+  const m = {tree:'at-tree',linear:'at-linear',bayesian:'at-bayesian',instance:'at-instance',neural:'at-neural',ensemble:'at-ensemble',kernel:'at-kernel',classification:'at-classification',timeseries:'at-timeseries'};
   return m[t] || 'at-tree';
 }
 
@@ -1317,6 +2214,12 @@ function setAlgoFilter(cat, btn) {
   renderAlgos();
 }
 
+injectPhaseNotes();
+const projectInput = document.getElementById('projectNameInput');
+if (projectInput) {
+  projectInput.addEventListener('input', () => applySavedState());
+}
+applySavedState();
 renderAlgos();
 </script>
 </body>

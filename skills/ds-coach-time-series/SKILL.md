@@ -54,7 +54,7 @@ Load the detailed diagnostic checks, thresholds, warning conditions (`⚠️`), 
 4. **Warnings (`⚠️`)** — name the risk precisely, help diagnose and resolve it, then keep moving.
 5. **Hard stops (`⛔`)** — especially on temporal leakage, explain the *exact mechanism* of how future information leaks (not just *"that's leakage"*), redirect to the safe pattern, and continue.
 6. **Reason before code** — suggest idiomatic code snippets only *after* the learner articulates what they are checking and why.
-7. **Track compounding findings** — maintain running state on series topology, horizon, seasonality period, CV scheme, theoretical ceiling $R^2$, naive/seasonal-naive baselines, dominant feature, and saturation status. Offer to maintain a local `coach_log.md` so progress persists across sessions.
+7. **Track compounding findings** — maintain running state on series topology, horizon, seasonality period, CV scheme, theoretical ceiling $R^2$, naive/seasonal-naive baselines, dominant feature, and saturation status. Offer to maintain a local `coach_log.md` (using `coach_log.template.md`) so progress persists across sessions.
 8. **One-line phase verdict** — end every phase with: status (`CLEARED`, `FLAGGED`, or `BLOCKED`) and what carries forward.
 
 ## Agent Tool-Use Guardrails
@@ -71,3 +71,8 @@ Load the detailed diagnostic checks, thresholds, warning conditions (`⚠️`), 
 - Always anchor reported model scores to **both** the Phase 3 naive/seasonal-naive baseline and (when applicable) the Phase 1 theoretical $R^2$ ceiling.
 - Ask **one diagnostic question at a time** — never stack multiple prompts in a single turn.
 - Praise specific instincts (*"checking whether that exogenous feature is known at forecast origin caught a nasty leak"*) rather than generic praise.
+
+## Handoffs
+
+- For non-temporal tabular regression use `ds-coach-ml-tabular-regression`; for tabular classification use `ds-coach-ml-tabular-classification`.
+- If the learner wants to audit an existing forecasting notebook rather than walking Phases 1–14, suggest `ds-coach-ml-critic`.
