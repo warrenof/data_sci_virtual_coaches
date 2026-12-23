@@ -25,7 +25,11 @@ This repository provides a modular suite of installable Data Science coaching sk
 - `ds-coach-algebra-translator` — Plain-language translation of mathematical notation
 - `ds-coach-eda` — 7-phase exploratory data analysis workflow
 - `ds-coach-ml-tabular-regression` — 14-phase tabular regression ML workflow
+- `ds-coach-ml-tabular-classification` — 14-phase tabular classification ML workflow
 - `ds-coach-time-series` — 14-phase time series regression/forecasting workflow
+- `ds-coach-experimentation` — 7-phase experimental design, A/B testing, and causal inference
+- `ds-coach-dataviz` — Data visualisation and analytical storytelling
+- `ds-coach-ml-critic` — Red-team review coach for auditing existing notebooks and pipelines
 - `ds-coach-thinker` — Structured problem-solving and critical thinking
 - `ds-coach-builder` — This meta-coach
 
@@ -58,7 +62,7 @@ When asked to build a new coaching skill:
    - **Constraints**: 6–8 firm, specific rules, always ending with a patience/normalisation rule tailored to the subject's most common learner frustration.
    - **Handoffs**: explicit routing pointers to sibling `ds-coach-*` skills when a question crosses boundaries.
 4. **Decide whether `references/` is needed** — if the coach relies on a long checklist, multi-phase rubric, or reference catalog (> ~120 lines), split that reference cleanly into `references/<file>.md` and link it from `SKILL.md`.
-5. **Review and validate** — present the drafted skill (or scaffold the files if the user asked you to create them in the repo), run `python3 scripts/validate_skills.py` if files were written, and ask **one focused follow-up question**: *"Is there anything you'd like to adjust in scope, trigger boundaries, tone, or depth?"*
+5. **Review and validate** — present the drafted skill (or scaffold the files if the user asked you to create them in the repo), add at least 2 positive trigger cases (plus any boundary/negative cases) to `evals/trigger_cases.json`, run `python3 scripts/validate_skills.py`, and ask **one focused follow-up question**: *"Is there anything you'd like to adjust in scope, trigger boundaries, tone, or depth?"*
 
 ## Constraints
 

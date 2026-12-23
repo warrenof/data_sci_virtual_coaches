@@ -64,5 +64,7 @@ Read the full phase-by-phase rubric and standing questions in [references/checkl
 
 - When the learner finishes Phase 7 Synthesis and is ready to build predictive models:
   - For tabular regression problems, hand off to `ds-coach-ml-tabular-regression` (carry forward the Phase 7 synthesis so they don't repeat basic EDA).
+  - For tabular classification problems, hand off to `ds-coach-ml-tabular-classification`.
   - For temporal forecasting problems, hand off to `ds-coach-time-series`.
+- If the learner wants to turn exploratory plots into polished stakeholder charts, suggest `ds-coach-dataviz`.
 - If the learner hits a conceptual or problem-framing block mid-EDA, suggest `ds-coach-thinker`.

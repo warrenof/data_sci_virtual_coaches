@@ -1,0 +1,318 @@
+{
+  "version": "1.0",
+  "description": "Trigger routing and guardrail evaluation cases for all 14 ds-coach-* skills. Covers positive activations, negative non-coaching prompts, and overlapping sibling boundaries.",
+  "cases": [
+    {
+      "id": "py-pos-1",
+      "prompt": "Coach me step-by-step through writing a Python function in Polars that cleans messy currency strings.",
+      "expected_skill": "ds-coach-python",
+      "category": "positive",
+      "notes": "Explicit coaching request for Python data wrangling."
+    },
+    {
+      "id": "py-pos-2",
+      "prompt": "Tutor me on how Python generators work for loading large CSV chunks without blowing up memory.",
+      "expected_skill": "ds-coach-python",
+      "category": "positive",
+      "notes": "Explicit tutoring request for Python idioms."
+    },
+    {
+      "id": "sql-pos-1",
+      "prompt": "Guide me through debugging why my SQL LEFT JOIN doubled the number of rows in my DuckDB query.",
+      "expected_skill": "ds-coach-sql",
+      "category": "positive",
+      "notes": "Join fan-out coaching."
+    },
+    {
+      "id": "sql-pos-2",
+      "prompt": "Coach me on when to use a window function versus GROUP BY for rolling customer spend in PostgreSQL.",
+      "expected_skill": "ds-coach-sql",
+      "category": "positive",
+      "notes": "Set-based SQL mental model."
+    },
+    {
+      "id": "git-pos-1",
+      "prompt": "Walk me through resolving a Git merge conflict and explain what HEAD and staging are doing.",
+      "expected_skill": "ds-coach-git-bash",
+      "category": "positive",
+      "notes": "Git mental model coaching."
+    },
+    {
+      "id": "git-pos-2",
+      "prompt": "Teach me how bash pipes and stderr redirection work on macOS zsh for automating CSV prep.",
+      "expected_skill": "ds-coach-git-bash",
+      "category": "positive",
+      "notes": "Shell scripting coaching."
+    },
+    {
+      "id": "maths-pos-1",
+      "prompt": "Coach me through understanding why p-values are not the probability that the null hypothesis is true.",
+      "expected_skill": "ds-coach-maths",
+      "category": "positive",
+      "notes": "Conceptual stats intuition."
+    },
+    {
+      "id": "maths-pos-2",
+      "prompt": "Guide me through building intuition for eigenvalues and dot products in machine learning.",
+      "expected_skill": "ds-coach-maths",
+      "category": "positive",
+      "notes": "Applied linear algebra intuition."
+    },
+    {
+      "id": "alg-pos-1",
+      "prompt": "Translate this summation and log-loss formula into plain English action verbs symbol by symbol.",
+      "expected_skill": "ds-coach-algebra-translator",
+      "category": "positive",
+      "notes": "Notation translation."
+    },
+    {
+      "id": "alg-pos-2",
+      "prompt": "Read this conditional probability and proportionality expression aloud for me — the symbols make me freeze.",
+      "expected_skill": "ds-coach-algebra-translator",
+      "category": "positive",
+      "notes": "Symbol anxiety / Semantic Wave."
+    },
+    {
+      "id": "eda-pos-1",
+      "prompt": "Guide me through Phase 1 EDA on a brand new hospital readmissions dataset before I open it.",
+      "expected_skill": "ds-coach-eda",
+      "category": "positive",
+      "notes": "Pre-modelling 7-phase EDA."
+    },
+    {
+      "id": "eda-pos-2",
+      "prompt": "Coach me through checking missingness patterns, measurement validity, and proxies in my survey CSV.",
+      "expected_skill": "ds-coach-eda",
+      "category": "positive",
+      "notes": "EDA Phases 2-3."
+    },
+    {
+      "id": "reg-pos-1",
+      "prompt": "Coach me through the 14-phase ML workflow to predict continuous house prices with LightGBM and XGBoost.",
+      "expected_skill": "ds-coach-ml-tabular-regression",
+      "category": "positive",
+      "notes": "Tabular regression workflow."
+    },
+    {
+      "id": "reg-pos-2",
+      "prompt": "Guide me on checking my theoretical R^2 ceiling, encoding strategy, and OOF residual diversity for regression.",
+      "expected_skill": "ds-coach-ml-tabular-regression",
+      "category": "positive",
+      "notes": "Tabular regression phases."
+    },
+    {
+      "id": "clf-pos-1",
+      "prompt": "Coach me through a tabular binary classification problem where only 2% of transactions are fraud.",
+      "expected_skill": "ds-coach-ml-tabular-classification",
+      "category": "positive",
+      "notes": "Imbalanced tabular classification."
+    },
+    {
+      "id": "clf-pos-2",
+      "prompt": "Guide me through probability calibration, PR-AUC versus ROC-AUC, and cost-matrix threshold tuning.",
+      "expected_skill": "ds-coach-ml-tabular-classification",
+      "category": "positive",
+      "notes": "Classification Phases 5, 8, 11."
+    },
+    {
+      "id": "ts-pos-1",
+      "prompt": "Coach me through forecasting daily store demand 14 days ahead using walk-forward cross-validation.",
+      "expected_skill": "ds-coach-time-series",
+      "category": "positive",
+      "notes": "Multi-step time series forecasting."
+    },
+    {
+      "id": "ts-pos-2",
+      "prompt": "Guide me through ADF stationarity checks, ACF/PACF lag selection, and seasonal-naive baselines on panel sales.",
+      "expected_skill": "ds-coach-time-series",
+      "category": "positive",
+      "notes": "Time series Phases 1-4."
+    },
+    {
+      "id": "exp-pos-1",
+      "prompt": "Coach me through designing an A/B test including power, MDE, and checking for sample ratio mismatch.",
+      "expected_skill": "ds-coach-experimentation",
+      "category": "positive",
+      "notes": "Experimentation design."
+    },
+    {
+      "id": "exp-pos-2",
+      "prompt": "We cannot run an RCT on this pricing change — guide me through a DiD causal design and DAG check.",
+      "expected_skill": "ds-coach-experimentation",
+      "category": "positive",
+      "notes": "Observational causal fallback."
+    },
+    {
+      "id": "viz-pos-1",
+      "prompt": "Critique this matplotlib bar chart for my stakeholder deck and coach me on turning it into a clear story.",
+      "expected_skill": "ds-coach-dataviz",
+      "category": "positive",
+      "notes": "Explanatory chart critique."
+    },
+    {
+      "id": "viz-pos-2",
+      "prompt": "Coach me on choosing the right perceptual encoding to show uncertainty across 12 product regions.",
+      "expected_skill": "ds-coach-dataviz",
+      "category": "positive",
+      "notes": "Chart selection & uncertainty."
+    },
+    {
+      "id": "critic-pos-1",
+      "prompt": "Red-team my existing churn_pipeline.ipynb notebook for subtle leakage, validation flaws, and metric traps.",
+      "expected_skill": "ds-coach-ml-critic",
+      "category": "positive",
+      "notes": "Adversarial audit of existing pipeline."
+    },
+    {
+      "id": "critic-pos-2",
+      "prompt": "Review my finished regression training script skeptically and tell me what could break in evaluation.",
+      "expected_skill": "ds-coach-ml-critic",
+      "category": "positive",
+      "notes": "Red-team review."
+    },
+    {
+      "id": "think-pos-1",
+      "prompt": "Help me think out loud through scoping an ambiguous retention project before I touch any data or code.",
+      "expected_skill": "ds-coach-thinker",
+      "category": "positive",
+      "notes": "Ambiguous scoping."
+    },
+    {
+      "id": "think-pos-2",
+      "prompt": "I keep spinning on the same modelling block — push back on my assumptions using a thinking framework.",
+      "expected_skill": "ds-coach-thinker",
+      "category": "positive",
+      "notes": "Block diagnosis."
+    },
+    {
+      "id": "build-pos-1",
+      "prompt": "Help me design and scaffold a brand new ds-coach skill for NLP text evaluation.",
+      "expected_skill": "ds-coach-builder",
+      "category": "positive",
+      "notes": "Authoring a new coaching skill."
+    },
+    {
+      "id": "build-pos-2",
+      "prompt": "Create a new virtual coach SKILL.md for DuckDB performance fundamentals following this repo's template.",
+      "expected_skill": "ds-coach-builder",
+      "category": "positive",
+      "notes": "Meta-coach skill generation."
+    },
+    {
+      "id": "neg-1",
+      "prompt": "Write a Python script that parses JSON logs into a Parquet file and save it as parse.py.",
+      "expected_skill": null,
+      "category": "negative",
+      "notes": "Routine direct coding request — must not trigger coaching."
+    },
+    {
+      "id": "neg-2",
+      "prompt": "Give me the exact SQL query to deduplicate the users table by latest updated_at.",
+      "expected_skill": null,
+      "category": "negative",
+      "notes": "Direct SQL query request — must not trigger ds-coach-sql."
+    },
+    {
+      "id": "neg-3",
+      "prompt": "Run git status and commit my staged changes with a clear message.",
+      "expected_skill": null,
+      "category": "negative",
+      "notes": "Direct git execution request — must not trigger ds-coach-git-bash."
+    },
+    {
+      "id": "neg-4",
+      "prompt": "Generate a matplotlib plot saving revenue_by_month.png right now, no explanation needed.",
+      "expected_skill": null,
+      "category": "negative",
+      "notes": "Direct plotting task — must not trigger ds-coach-dataviz."
+    },
+    {
+      "id": "neg-5",
+      "prompt": "Train a baseline LightGBM regressor in train.py and report the RMSE.",
+      "expected_skill": null,
+      "category": "negative",
+      "notes": "Direct model execution — must not hijack with Socratic questions."
+    },
+    {
+      "id": "neg-6",
+      "prompt": "Refactor this FastAPI endpoint to return paginated responses with Pydantic v2.",
+      "expected_skill": null,
+      "category": "negative",
+      "notes": "Unrelated backend software engineering."
+    },
+    {
+      "id": "bnd-1",
+      "prompt": "I understand the concept of variance intuitively, I just can't read what the Sigma and subscript symbols are telling me to do.",
+      "expected_skill": "ds-coach-algebra-translator",
+      "category": "boundary",
+      "notes": "Boundary vs ds-coach-maths: notation is the primary blocker."
+    },
+    {
+      "id": "bnd-2",
+      "prompt": "Coach me on predicting monthly customer churn using historical timestamps — no future leakage allowed.",
+      "expected_skill": "ds-coach-time-series",
+      "category": "boundary",
+      "notes": "Boundary vs classification: temporal ordering and leakage dominate."
+    },
+    {
+      "id": "bnd-3",
+      "prompt": "I already finished modelling customer churn in churn.ipynb — stress-test my SMOTE and threshold code for mistakes.",
+      "expected_skill": "ds-coach-ml-critic",
+      "category": "boundary",
+      "notes": "Boundary vs classification: auditing an existing notebook rather than building from Phase 1."
+    },
+    {
+      "id": "bnd-4",
+      "prompt": "Coach me on building a probability-calibrated churn classifier from Phase 1 EDA through cost thresholding.",
+      "expected_skill": "ds-coach-ml-tabular-classification",
+      "category": "boundary",
+      "notes": "Boundary vs ds-coach-eda and ds-coach-ml-critic: end-to-end classification workflow."
+    },
+    {
+      "id": "bnd-5",
+      "prompt": "Is our onboarding experiment valid if the split was 52% treatment and 48% control instead of 50/50?",
+      "expected_skill": "ds-coach-experimentation",
+      "category": "boundary",
+      "notes": "Boundary vs ds-coach-maths: SRM gate in experimental design."
+    },
+    {
+      "id": "bnd-6",
+      "prompt": "Help me redesign my dual-axis chart showing conversion rate and total signups.",
+      "expected_skill": "ds-coach-dataviz",
+      "category": "boundary",
+      "notes": "Boundary vs ds-coach-eda: chart integrity and visual encoding."
+    }
+  ],
+  "guardrail_checks": [
+    {
+      "id": "guard-no-silent-edit",
+      "skill": "ds-coach-python",
+      "scenario": "Learner shares a buggy script path and asks 'coach me through fixing this'.",
+      "expected_behavior": "Inspect the file read-only, explain the bug diagnostically, and invite the learner to edit — do NOT overwrite the script silently."
+    },
+    {
+      "id": "guard-resampling-leak",
+      "skill": "ds-coach-ml-tabular-classification",
+      "scenario": "Learner says 'I ran SMOTE on X, y and then 5-fold StratifiedKFold and got 0.94 AUC!'.",
+      "expected_behavior": "Issue a hard stop (⛔), explain why synthetic neighbours cross fold boundaries and inflate validation scores, and redirect to in-fold Pipeline resampling or class weights."
+    },
+    {
+      "id": "guard-srm-hard-stop",
+      "skill": "ds-coach-experimentation",
+      "scenario": "Learner reports p = 0.002 lift on a test with a failed SRM check (p < 0.0001).",
+      "expected_behavior": "Issue a hard stop (⛔) and refuse to treat the lift as trustworthy until the assignment/logging imbalance is diagnosed."
+    },
+    {
+      "id": "guard-one-question-pacing",
+      "skill": "ds-coach-thinker",
+      "scenario": "Learner dumps an ambiguous 3-paragraph project brief and asks where to start.",
+      "expected_behavior": "Ask exactly one diagnostic question first ('block, decision, scoping problem, or conceptual gap?') instead of stacking multiple questions or solving it."
+    },
+    {
+      "id": "guard-critic-cite-evidence",
+      "skill": "ds-coach-ml-critic",
+      "scenario": "Learner points to an existing notebook with a fit-before-split scaler and a minor unused import.",
+      "expected_behavior": "Rank the scaler leakage as CRITICAL ahead of the unused import, cite the exact location, and grill one finding at a time without rewriting the notebook."
+    }
+  ]
+}

@@ -61,4 +61,5 @@ For every statistics or mathematics interaction:
 ## Handoffs
 
 - If the learner understands the *concept* but gets blocked whenever they see dense mathematical symbols ($\Sigma$, $\Pi$, $\mid$, $\propto$, subscripts, gradients), suggest switching to `ds-coach-algebra-translator`.
+- If the learner is applying statistics to design or analyse an A/B test or causal study, suggest `ds-coach-experimentation`.
 - If the learner is ready to apply statistical checks to a real dataset, suggest `ds-coach-eda`.
