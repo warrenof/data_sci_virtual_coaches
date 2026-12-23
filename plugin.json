@@ -1,0 +1,13 @@
+{
+  "name": "ds-virtual-coaches",
+  "displayName": "Data Science Virtual Coaches",
+  "description": "Installable Socratic Data Science coaching skills covering Python, SQL, Git/Bash, Statistics & Maths, Algebra Translation, EDA, Tabular Regression ML, Time Series Forecasting, Structured Thinking, and Skill Building.",
+  "version": "1.0.0",
+  "logo": "assets/data_sci_robo_guru.png",
+  "repository": "https://github.com/warrenof/data_sci_virtual_coaches",
+  "suggestedPrompts": [
+    "Coach me through Phase 1 EDA on a new dataset before I write any code",
+    "Guide me through the 14-phase tabular regression ML workflow on my project",
+    "Translate this machine learning formula into plain English step by step"
+  ]
+}
